@@ -1,0 +1,298 @@
+<h2 dir="rtl" style="text-align: center;">طريقة إنشاء موقع إستماع و قراءة القرآن الكريم 
+</h2>
+<div class="separator" style="clear: both;"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjrfnM8-gmtHzrRx9N94gcPJIuxr92xw0V_DpigHk1XyVTtFMbvTT4g_g1DkrE3oujSKQZnxVPmEr1LI8Z1Qmjbnw0gRx-ZIbQft5H0yBQb5Fss0PAT9ZJwYCtp_IJUVqNUX5gBdmbKejD803spF1zRNQJmkwTBVHLaYfxqRbhRcplDUFQdmcSdFbBRJq4/s1024/%D8%B3%D9%83%D8%B1%D9%8A%D8%A8%D8%AA%20%D9%83%D9%88%D8%AF%20%D9%84%D9%84%D8%A5%D8%B3%D8%AA%D9%85%D8%A7%D8%B9%20%D8%A7%D9%88%20%D9%82%D8%B1%D8%A7%D8%A1%D8%A9%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%20.webp" style="display: block; padding: 1em 0px; text-align: center;"><img alt="سكريبت كود للإستماع او قراءة القرآن الكريم" border="0" data-original-height="1024" data-original-width="1024" height="400" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjrfnM8-gmtHzrRx9N94gcPJIuxr92xw0V_DpigHk1XyVTtFMbvTT4g_g1DkrE3oujSKQZnxVPmEr1LI8Z1Qmjbnw0gRx-ZIbQft5H0yBQb5Fss0PAT9ZJwYCtp_IJUVqNUX5gBdmbKejD803spF1zRNQJmkwTBVHLaYfxqRbhRcplDUFQdmcSdFbBRJq4/w400-h400/%D8%B3%D9%83%D8%B1%D9%8A%D8%A8%D8%AA%20%D9%83%D9%88%D8%AF%20%D9%84%D9%84%D8%A5%D8%B3%D8%AA%D9%85%D8%A7%D8%B9%20%D8%A7%D9%88%20%D9%82%D8%B1%D8%A7%D8%A1%D8%A9%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86%20%D8%A7%D9%84%D9%83%D8%B1%D9%8A%D9%85%20.webp" title="سكريبت كود للإستماع او قراءة القرآن الكريم" width="400" /></a></div>
+<div id="quran-container">
+  <h2 dir="rtl" style="text-align: center;">القرآن الكريم (Quran karim)</h2>
+  <select id="surahSelect"></select>
+  <button id="playButton">استماع للسورة</button>
+  <div id="quranText"></div>
+  <audio controls="" id="audioPlayer" style="display: none;"></audio>
+</div>
+
+<script>
+  // جلب البيانات من API
+  async function fetchSurahs() {
+    const response = await fetch('https://api.alquran.cloud/v1/surah');
+    const data = await response.json();
+    return data.data;
+  }
+
+  async function fetchAyahs(surahNumber) {
+    const response = await fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/ar.alafasy`);
+    const data = await response.json();
+    return data.data.ayahs;
+  }
+
+  // ملء القائمة بالسور
+  async function populateSurahSelect() {
+    const surahs = await fetchSurahs();
+    const surahSelect = document.getElementById('surahSelect');
+
+    surahs.forEach(surah => {
+      const option = document.createElement('option');
+      option.value = surah.number;
+      option.textContent = surah.englishName + ' - ' + surah.name;
+      surahSelect.appendChild(option);
+    });
+
+    // عرض السورة الأولى افتراضياً
+    displaySurahText(surahs[0].number);
+  }
+
+  // عرض آيات السورة
+  async function displaySurahText(surahNumber) {
+    const ayahs = await fetchAyahs(surahNumber);
+    const quranText = document.getElementById('quranText');
+    quranText.innerHTML = ''; // مسح النص الحالي
+
+    ayahs.forEach(ayah => {
+      const ayahElement = document.createElement('p');
+      ayahElement.textContent = `${ayah.numberInSurah}. ${ayah.text}`;
+      quranText.appendChild(ayahElement);
+    });
+  }
+
+  // تشغيل تلاوة السورة
+  async function playSurahAudio(surahNumber) {
+    const response = await fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/ar.alafasy`);
+    const data = await response.json();
+    const audioUrl = data.data.ayahs[0].audio; // رابط الصوت للآية الأولى
+    const audioPlayer = document.getElementById('audioPlayer');
+    audioPlayer.src = audioUrl;
+    audioPlayer.style.display = 'block';
+    audioPlayer.play();
+  }
+
+  // تغيير السورة عند اختيار سورة جديدة
+  document.getElementById('surahSelect').addEventListener('change', function() {
+    const selectedSurah = this.value;
+    displaySurahText(selectedSurah);
+  });
+
+  // زر الاستماع
+  document.getElementById('playButton').addEventListener('click', function() {
+    const selectedSurah = document.getElementById('surahSelect').value;
+    playSurahAudio(selectedSurah);
+  });
+
+  // استدعاء الدوال
+  populateSurahSelect();
+</script>
+
+<style>
+  #quran-container {
+    text-align: right;
+    direction: rtl;
+    background-color: #f9f9f9;
+    padding: 20px;
+    border-radius: 10px;
+    font-weight:700;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  }
+
+  #surahSelect, #playButton {
+    font-size: 18px;
+    margin-bottom: 20px;
+  }
+
+  #playButton {
+    display: inline-block;
+    padding: 10px 20px;
+    background-color: #4CAF50;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+
+  #playButton:hover {
+    background-color: #45a049;
+  }
+
+  #quranText {
+    font-size: 20px;
+    line-height: 1.6;
+    color: #333;
+  }
+
+  #audioPlayer {
+    width: 100%;
+    margin-top: 20px;
+  }
+</style>
+
+
+  <style>
+    bobdy {
+      font-family: Arial, sans-serif;
+      direction: rtl;
+      background-color: #f3f3f3;
+      color: #333;
+      line-height: 1.8;
+      padding: 20px;
+    }
+    h1{ text-align:right!important;}
+    
+    h2{
+      color: green !important;
+      text-align: right !important;
+    }
+    code {
+      display: block;
+      background-color: black;
+      padding: 10px;
+      border-radius: 5px;
+      margin: 20px 0;
+      white-space: pre-wrap;
+      text-align:left;
+      
+      border:0.50px solid gray;
+    }
+    pre {
+      background-color:black;
+      padding: 10px;
+      border-radius: 5px;
+      overflow-x: auto;
+      font-weight:600;
+      color:#ffffff;
+      margin:20px 0;
+      
+    }
+  </style>
+
+
+
+
+<p dir="rtl" style="text-align: right;"><br /></p><p dir="rtl" style="text-align: right;">في هذا الموضوع و من خلال <a href="https://greatxenforo.blogspot.com" target="_blank">مدونة العرائش التقنية</a> ، سنقوم بإنشاء سكريبت تفاعلي لعرض سور القرآن الكريم بحيث يمكن للمستخدم قراءة الآيات والاستماع إلى التلاوة الصوتية لكل سورة.</p><p dir="rtl" style="text-align: right;"><br /></p>
+
+<h2 dir="rtl" style="text-align: right;">كود Html Css انشاء موقع القرآن الكريم</h2>
+
+<p dir="rtl" style="text-align: right;"><br /></p><h3 dir="rtl" style="text-align: right;">1. واجهة المستخدم HTML</h3>
+<p dir="rtl" style="text-align: right;">أولاً، سنقوم بتصميم واجهة المستخدم باستخدام HTML:</p>
+<pre dir="rtl" style="text-align: right;"><code>&lt;div id="quran-container"&gt;
+  &lt;h1 dir="rtl" style="text-align: center;"&gt;القرآن الكريم (Quran karim)&lt;/h1&gt;
+  &lt;select id="surahSelect"&gt;&lt;/select&gt;
+  &lt;button id="playButton"&gt;استماع للسورة&lt;/button&gt;
+  &lt;div id="quranText"&gt;&lt;/div&gt;
+  &lt;audio id="audioPlayer" controls style="display: none;"&gt;&lt;/audio&gt;
+&lt;/div&gt;
+</code></pre>
+
+<p dir="rtl" style="text-align: right;"><br /></p><h3 dir="rtl" style="text-align: right;">2. كود JavaScript لجلب البيانات</h3>
+
+<p dir="rtl" style="text-align: right;">نستخدم JavaScript لجلب بيانات السور والآيات من API، وعرضها وتشغيل تلاوتها عند الطلب.</p>
+
+<h4 dir="rtl" style="text-align: right;"><span style="color: #6aa84f;">جلب قائمة السور من API</span></h4>
+<pre dir="rtl" style="text-align: right;"><code>async function fetchSurahs() {
+  const response = await fetch('https://api.alquran.cloud/v1/surah');
+  const data = await response.json();
+  return data.data;
+}</code></pre>
+
+<h4 dir="rtl" style="text-align: right;"><span style="color: #6aa84f;">جلب الآيات من API</span></h4>
+<pre dir="rtl" style="text-align: right;"><code>async function fetchAyahs(surahNumber) {
+  const response = await fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/ar.alafasy`);
+  const data = await response.json();
+  return data.data.ayahs;
+}</code></pre>
+
+<h4 dir="rtl" style="text-align: right;"><span style="color: #6aa84f;">ملء القائمة بالسور</span></h4>
+<pre dir="rtl" style="text-align: right;"><code>async function populateSurahSelect() {
+  const surahs = await fetchSurahs();
+  const surahSelect = document.getElementById('surahSelect');
+
+  surahs.forEach(surah =&gt; {
+    const option = document.createElement('option');
+    option.value = surah.number;
+    option.textContent = surah.englishName + ' - ' + surah.name;
+    surahSelect.appendChild(option);
+  });
+
+  displaySurahText(surahs[0].number);
+}</code></pre>
+
+<h4 dir="rtl" style="text-align: right;"><span style="color: #6aa84f;">عرض آيات السورة</span></h4>
+<pre dir="rtl" style="text-align: right;"><code>async function displaySurahText(surahNumber) {
+  const ayahs = await fetchAyahs(surahNumber);
+  const quranText = document.getElementById('quranText');
+  quranText.innerHTML = '';
+
+  ayahs.forEach(ayah =&gt; {
+    const ayahElement = document.createElement('p');
+    ayahElement.textContent = `${ayah.numberInSurah}. ${ayah.text}`;
+    quranText.appendChild(ayahElement);
+  });
+}</code></pre>
+
+<h4 dir="rtl" style="text-align: right;"><span style="color: #6aa84f;">تشغيل تلاوة السورة</span></h4>
+<pre dir="rtl" style="text-align: right;"><code>async function playSurahAudio(surahNumber) {
+  const response = await fetch(`https://api.alquran.cloud/v1/surah/${surahNumber}/ar.alafasy`);
+  const data = await response.json();
+  const audioUrl = data.data.ayahs[0].audio;
+  const audioPlayer = document.getElementById('audioPlayer');
+  audioPlayer.src = audioUrl;
+  audioPlayer.style.display = 'block';
+  audioPlayer.play();
+}</code></pre>
+
+<p dir="rtl" style="text-align: right;"><br /></p><h3 dir="rtl" style="text-align: right;"><span style="color: #6aa84f;">3. إضافة الأحداث لتحديث المحتوى</span></h3>
+
+<h4 dir="rtl" style="text-align: right;"><span style="color: #6aa84f;">تغيير السورة عند اختيار سورة جديدة</span></h4>
+<pre dir="rtl" style="text-align: right;"><code>document.getElementById('surahSelect').addEventListener('change', function() {
+  const selectedSurah = this.value;
+  displaySurahText(selectedSurah);
+});</code></pre>
+
+<h4 dir="rtl" style="text-align: right;"><span style="color: #6aa84f;">زر الاستماع لتشغيل التلاوة الصوتية</span></h4>
+<pre dir="rtl" style="text-align: right;"><code>document.getElementById('playButton').addEventListener('click', function() {
+  const selectedSurah = document.getElementById('surahSelect').value;
+  playSurahAudio(selectedSurah);
+});</code></pre>
+
+<p dir="rtl" style="text-align: right;"><br /></p><h3 dir="rtl" style="text-align: right;"><span style="color: #6aa84f;">4. تنسيق الواجهة باستخدام CSS</span></h3>
+
+<p dir="rtl" style="text-align: right;">لجعل الواجهة جذابة، نستخدم CSS لتنسيق المكونات:</p>
+<pre dir="rtl" style="text-align: right;"><code>#quran-container {
+  text-align: right;
+  direction: rtl;
+  background-color: #f9f9f9;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+}
+
+#surahSelect, #playButton {
+  font-size: 18px;
+  margin-bottom: 20px;
+}
+
+#playButton {
+  display: inline-block;
+  padding: 10px 20px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+#playButton:hover {
+  background-color: #45a049;
+}
+
+#quranText {
+  font-size: 20px;
+  line-height: 1.6;
+  color: #333;
+}
+
+#audioPlayer {
+  width: 100%;
+  margin-top: 20px;
+}</code></pre>
+
+<p dir="rtl" style="text-align: right;"><br /></p><h2 dir="rtl" style="text-align: right;"><span style="color: #6aa84f;">خاتمة</span></h2>
+<p dir="rtl" style="text-align: right;">بفضل هذا السكريبت، يمكن للمستخدمين قراءة السور القرآنية والاستماع لتلاوتها بكل سهولة، مما يجعله مفيدًا لتطبيقات ومواقع إسلامية تهدف إلى تقديم محتوى القرآن الكريم.</p>
+
+
+
